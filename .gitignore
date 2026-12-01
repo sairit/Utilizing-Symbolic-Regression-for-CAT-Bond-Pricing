@@ -1,0 +1,36 @@
+# Research datasets (kept local)
+data/
+
+# PySR / SymbolicRegression.jl search outputs and checkpoints
+outputs/
+hall_of_fame*.csv*
+checkpoint.pkl
+*.pkl
+juliapkg.json
+pyjuliapkg/
+.CondaPkg/
+
+# Python virtual environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter & IDE / OS metadata
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local environment secrets
+.env
+.env.*

@@ -37,21 +37,24 @@ Without `Market_Prior` ($\text{MP}$) passed directly as an input, `PySR` reconst
 
 ```text
 CATBonds/
+├── README.md                           # Project documentation and data dictionary
+├── LICENSE                             # BSD 3-Clause License
+├── requirements.txt                    # Python package dependencies
+├── .gitignore                          # Excludes local data/, outputs/, .venv/, and caches
 ├── catbond_core.py                     # Leak-free encoding, diagnostics, Lane (2000) benchmark & CV utilities
 ├── data_v4.ipynb                       # Stage 1: Cleaning, feature engineering & causal target encoding
 ├── pricing.ipynb                       # Stage 2: PySR evolutionary search over training data
-├── pricing_v3.ipynb                    # Prior iteration reference (feature redundancy screens & seed checks)
 ├── testing.ipynb                       # Stage 3: Out-of-sample evaluation vs. matched-feature OLS baselines
 ├── formula9_analysis.ipynb             # Stage 4: Mathematical, elasticity & residual audit of Formula 9
-├── data/
+├── data/                               # Local only (git-ignored)
 │   ├── CAT_BOND_MAIN_06182026.csv      # Raw primary-market tranche records (806 rows, 16 columns)
 │   └── CAT_Bond_Main_Encoded_v4.csv    # Processed leak-free modeling dataset (591 rows, 46 columns)
-└── outputs/                            # Saved PySR hall-of-fame checkpoints and search logs
+└── outputs/                            # Local only (git-ignored): PySR hall-of-fame checkpoints & logs
 ```
 
 ### Pipeline Execution Order
-1. **[`data_v4.ipynb`](./data_v4.ipynb)** — Ingests [`data/CAT_BOND_MAIN_06182026.csv`](./data/CAT_BOND_MAIN_06182026.csv), normalizes sponsor and peril text, removes non-property deals and tail/negative-spread anomalies, builds literature covariates and strictly causal target encodings via [`catbond_core.py`](./catbond_core.py), and exports [`data/CAT_Bond_Main_Encoded_v4.csv`](./data/CAT_Bond_Main_Encoded_v4.csv).
-2. **[`pricing.ipynb`](./pricing.ipynb)** — Splits [`data/CAT_Bond_Main_Encoded_v4.csv`](./data/CAT_Bond_Main_Encoded_v4.csv) chronologically (80% train / 20% test) and runs `PySRRegressor` on the 472 training tranches to evolve the Pareto frontier of candidate pricing formulas.
+1. **[`data_v4.ipynb`](./data_v4.ipynb)** — Ingests `data/CAT_BOND_MAIN_06182026.csv`, normalizes sponsor and peril text, removes non-property deals and tail/negative-spread anomalies, builds literature covariates and strictly causal target encodings via [`catbond_core.py`](./catbond_core.py), and exports `data/CAT_Bond_Main_Encoded_v4.csv`.
+2. **[`pricing.ipynb`](./pricing.ipynb)** — Splits `data/CAT_Bond_Main_Encoded_v4.csv` chronologically (80% train / 20% test) and runs `PySRRegressor` on the 472 training tranches to evolve the Pareto frontier of candidate pricing formulas.
 3. **[`testing.ipynb`](./testing.ipynb)** — Evaluates every Pareto-frontier equation (`Eq 1`–`Eq 12`) out of sample on the 119 test tranches against matched-feature OLS models trained on the exact same predictors.
 4. **[`formula9_analysis.ipynb`](./formula9_analysis.ipynb)** — Audits the winning `Eq 9` specification: proves the `CR = CE / MP` harmonic-mean identity, contrasts naive partial slices against fixed-market economic slices, tests `C = 1` vs. `1.0023`, and examines residuals across predicted levels and issuance dates.
 
@@ -96,7 +99,7 @@ Multi-sponsor and multi-peril tranches split on commas and average across compon
 
 ---
 
-## Data Dictionary ([`data/CAT_Bond_Main_Encoded_v4.csv`](./data/CAT_Bond_Main_Encoded_v4.csv))
+## Data Dictionary (`data/CAT_Bond_Main_Encoded_v4.csv`)
 
 Final dimensions: **591 rows by 46 columns** (`2015-05-01` to `2026-05-01`). All core modeling features have **0 missing values**.
 
@@ -226,10 +229,12 @@ Each symbolic formula is compared on the 119-tranche holdout set against an OLS 
 - **Julia** (automatically installed and managed by `juliapkg` / `pysr` on first run of [`pricing.ipynb`](./pricing.ipynb))
 
 ### Installation
+Install all required packages from [`requirements.txt`](./requirements.txt):
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install numpy pandas matplotlib seaborn scikit-learn pysr certifi
+pip install -r requirements.txt
 ```
 
 > **macOS / SSL Note for `PySR`:** Before importing `pysr` in a fresh Python session, set certificate paths so Julia package downloads succeed (handled automatically in [`pricing.ipynb`](./pricing.ipynb)):
@@ -241,10 +246,11 @@ pip install numpy pandas matplotlib seaborn scikit-learn pysr certifi
 > ```
 
 ### Reproducing the Full Study
-1. Run all cells in **[`data_v4.ipynb`](./data_v4.ipynb)** to regenerate [`data/CAT_Bond_Main_Encoded_v4.csv`](./data/CAT_Bond_Main_Encoded_v4.csv) (`591 rows x 46 columns`).
-2. *(Optional — compute-intensive)* Run **[`pricing.ipynb`](./pricing.ipynb)** to re-run the deterministic 1,000-iteration `PySR` search.
-3. Run all cells in **[`testing.ipynb`](./testing.ipynb)** to reproduce all out-of-sample scatter plots, matched-OLS benchmarks, and complexity curves.
-4. Run all cells in **[`formula9_analysis.ipynb`](./formula9_analysis.ipynb)** to reproduce all analytical derivative checks, harmonic-mean tests, and residual diagnostics.
+Place the raw dataset at `data/CAT_BOND_MAIN_06182026.csv` (kept local and excluded via [`.gitignore`](./.gitignore)), then run:
+1. **[`data_v4.ipynb`](./data_v4.ipynb)** to generate `data/CAT_Bond_Main_Encoded_v4.csv` (`591 rows x 46 columns`).
+2. *(Optional — ~2–3 min multithreaded, ~12 min serial)* **[`pricing.ipynb`](./pricing.ipynb)** to run the 1,000-iteration `PySR` search.
+3. **[`testing.ipynb`](./testing.ipynb)** to reproduce all out-of-sample scatter plots, matched-OLS benchmarks, and complexity curves.
+4. **[`formula9_analysis.ipynb`](./formula9_analysis.ipynb)** to reproduce all analytical derivative checks, harmonic-mean tests, and residual diagnostics.
 
 ---
 
