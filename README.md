@@ -26,7 +26,7 @@ where $\widehat{y}$ is predicted `Coupon_Rate`, $\text{EL}$ is `Expected_Loss`, 
 3. **Exact harmonic-mean interpretation:** Because `Cedent_Relative = Cedent_Encoded / Market_Prior` ($\text{CR} = \text{CE} / \text{MP}$), the effective slope $m$ on `Expected_Loss` simplifies algebraically to:
 
 $$
-m = \frac{\text{CE} \cdot \text{MP}}{\text{CE} + 1.0023 \, \text{MP}} \approx \frac{1}{2} \, \text{HM}(\text{CE}, \text{MP})
+m = \frac{\text{CE} \cdot \text{MP}}{\text{CE} + 1.0023 \cdot \text{MP}} \approx \frac{1}{2} \text{HM}(\text{CE}, \text{MP})
 $$
 
 Without `Market_Prior` ($\text{MP}$) passed directly as an input, `PySR` reconstructed it from the ratio of `Cedent_Encoded` and `Cedent_Relative`, blending each sponsor's long-run historical multiple ($\text{CE}$) with the trailing 365-day market multiple ($\text{MP}$) via half their harmonic mean above a `334 bp` base spread floor.
@@ -85,7 +85,7 @@ One-hot encoding 160 sponsors across ~600 deals causes severe sparsity, overfits
 2. **Empirical Bayes Shrinkage (`Cedent_Encoded`, `Risk_Encoded`):**
 
 $$
-\text{Encoded}_k = \frac{n_k \mu_k + w \, \text{MP}}{n_k + w}, \qquad \text{OwnWeight}_k = \frac{n_k}{n_k + w}, \qquad w = 2.3
+\text{Encoded}_k = \frac{n_k \mu_k + w \cdot \text{MP}}{n_k + w}, \qquad \text{OwnWeight}_k = \frac{n_k}{n_k + w}, \qquad w = 2.3
 $$
 
 Multi-sponsor and multi-peril tranches split on commas and average across components.
@@ -175,13 +175,13 @@ Each symbolic formula is compared on the 119-tranche holdout set against an OLS 
 |---:|---|---|---:|---:|---:|---:|---:|---:|
 | **1** | $0.08063$ | None | 0.0492 | 0.0492 | 0.0348 | 0.0348 | -0.0254 | -0.0254 |
 | **3** | $\text{EL} + 0.054354$ | `EL` | 0.0333 | 0.0296 | 0.0253 | 0.0239 | 0.5280 | 0.6285 |
-| **5** | $\text{EL} + 0.013657 \, \text{CE}$ | `EL, CE` | 0.0339 | 0.0281 | 0.0256 | 0.0236 | 0.5136 | 0.6653 |
-| **6** | $\ln(\text{CE}) \, \text{EL} + 0.049286$ | `EL, CE` | 0.0289 | 0.0281 | 0.0250 | 0.0236 | 0.6451 | 0.6653 |
-| **7** | $\frac{\text{CE} \cdot \text{EL}}{1.9792} + 0.034374$ | `EL, CE` | 0.0276 | 0.0281 | 0.0239 | 0.0236 | **0.6772** | 0.6653 |
-| **8** | $\ln(1.6321 \, \text{CE})(\text{EL} + 0.020701)$ | `EL, CE` | 0.0276 | 0.0281 | 0.0243 | 0.0236 | **0.6777** | 0.6653 |
-| **9** | $\frac{\text{EL} \cdot \text{CE}}{\text{CR} + 1.0023} + 0.033386$ | `EL, CE, CR` | **0.0267** | 0.0274 | 0.0231 | **0.0218** | **0.6985** | 0.6818 |
-| **10** | $(\text{EL} + 0.016734) \ln\left(\frac{\text{CE} - \text{CR}}{0.3718}\right)$ | `EL, CE, CR` | 0.0283 | 0.0274 | 0.0247 | 0.0218 | 0.6598 | 0.6818 |
-| **12** | $(\text{EL} + 0.019673) \ln\left(\frac{\text{CE} - 0.43491}{0.55423 \, \text{CR}}\right)$ | `EL, CE, CR` | 0.0285 | 0.0274 | 0.0239 | 0.0218 | 0.6542 | 0.6818 |
+| **5** | $\text{EL} + 0.013657 \cdot \text{CE}$ | `EL, CE` | 0.0339 | 0.0281 | 0.0256 | 0.0236 | 0.5136 | 0.6653 |
+| **6** | $\ln(\text{CE}) \cdot \text{EL} + 0.049286$ | `EL, CE` | 0.0289 | 0.0281 | 0.0250 | 0.0236 | 0.6451 | 0.6653 |
+| **7** | $(\text{CE} \cdot \text{EL}) / 1.9792 + 0.034374$ | `EL, CE` | 0.0276 | 0.0281 | 0.0239 | 0.0236 | **0.6772** | 0.6653 |
+| **8** | $\ln(1.6321 \cdot \text{CE}) \cdot (\text{EL} + 0.020701)$ | `EL, CE` | 0.0276 | 0.0281 | 0.0243 | 0.0236 | **0.6777** | 0.6653 |
+| **9** | $(\text{EL} \cdot \text{CE}) / (\text{CR} + 1.0023) + 0.033386$ | `EL, CE, CR` | **0.0267** | 0.0274 | 0.0231 | **0.0218** | **0.6985** | 0.6818 |
+| **10** | $(\text{EL} + 0.016734) \cdot \ln((\text{CE} - \text{CR}) / 0.3718)$ | `EL, CE, CR` | 0.0283 | 0.0274 | 0.0247 | 0.0218 | 0.6598 | 0.6818 |
+| **12** | $(\text{EL} + 0.019673) \cdot \ln((\text{CE} - 0.43491) / (0.55423 \cdot \text{CR}))$ | `EL, CE, CR` | 0.0285 | 0.0274 | 0.0239 | 0.0218 | 0.6542 | 0.6818 |
 
 ---
 
@@ -210,7 +210,7 @@ Each symbolic formula is compared on the 119-tranche holdout set against an OLS 
 | `expanding_saturation_index(...)` | Cumulative strictly-prior primary-market dollar share by peril |
 | `sponsor_effect_icc(...)` | One-way random-effects ANOVA and Intraclass Correlation (ICC) across sponsors |
 | `within_cedent_el_spread(...)` | Median within-sponsor coefficient of variation in `Expected_Loss` |
-| `fit_lane_model(...)` / `predict_lane(...)` | Lane (2000) log-linear benchmark ($\text{EER} = \gamma\,\text{PFL}^\alpha\,\text{CEL}^\beta$) with Duan (1983) smearing correction |
+| `fit_lane_model(...)` / `predict_lane(...)` | Lane (2000) log-linear benchmark ($\text{EER} = \gamma \cdot \text{PFL}^\alpha \cdot \text{CEL}^\beta$) with Duan (1983) smearing correction |
 | `score(y_true, y_pred)` | Computes valid-sample `n`, `RMSE_bp`, `MAE_bp`, and `R2` |
 | `bootstrap_linear_ci(...)` | Nonparametric bootstrap confidence intervals for refitted OLS slope and intercept |
 | `paired_bootstrap_r2(...)` | Paired test-set bootstrap confidence interval for $\Delta R^2 = R^2_A - R^2_B$ |
