@@ -2,7 +2,6 @@
 data/
 
 # PySR / SymbolicRegression.jl search outputs and checkpoints
-outputs/
 hall_of_fame*.csv*
 checkpoint.pkl
 *.pkl
