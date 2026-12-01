@@ -12,13 +12,24 @@ Catastrophe (CAT) bonds transfer extreme natural-disaster tail risk from insurer
 This repository develops an auditable, leak-free empirical pipeline to discover **closed-form primary-market CAT bond pricing equations**. Combining **expanding-window empirical Bayes target encoding** (anchored to a rolling 365-day market prior) with **evolutionary symbolic regression (`PySR`)**, the pipeline searches over mathematical expression trees to model primary coupon spreads across **591 property-catastrophe tranches** issued between **May 2015 and May 2026**.
 
 ### Headline Findings
-- **Multiplicative structure beats additive linear models:** Once symbolic regression allows sponsor pricing history (`Cedent_Encoded`) to scale the marginal slope on `Expected_Loss` rather than shifting the intercept, out-of-sample accuracy surpasses matched-feature Ordinary Least Squares (OLS).
-- **Best generalizing formula (`Eq 9`, complexity 9):**
-  $$\widehat{\text{Coupon\_Rate}} = \left(\frac{\text{Expected\_Loss}}{\text{Cedent\_Relative} + 1.0023}\right)\text{Cedent\_Encoded} + 0.033386$$
-  On the chronological 2025–2026 holdout cohort (119 tranches, during which market multiples softened from `4.04x` to `3.16x`), `Eq 9` achieves **$R^2 = 0.6985$** and **RMSE = 266.5 bp**, outperforming 3-feature OLS ($R^2 = 0.6818$, RMSE = 273.8 bp) while higher-complexity trees (`Eq 10`, `Eq 12`) overfit.
-- **Exact harmonic-mean interpretation:** Because `Cedent_Relative = Cedent_Encoded / Market_Prior`, the effective slope on `Expected_Loss` simplifies algebraically to:
-  $$m = \frac{\text{CE} \cdot \text{MP}}{\text{CE} + 1.0023\,\text{MP}} \approx \frac{1}{2}\,\operatorname{HM}(\text{CE}, \text{MP})$$
-  Without `Market_Prior` passed directly as an input, `PySR` reconstructed it from the ratio of `Cedent_Encoded` and `Cedent_Relative`, blending each sponsor's long-run historical multiple (`CE`) with the trailing 365-day market multiple (`MP`) via half their harmonic mean above a `334 bp` base spread floor.
+
+1. **Multiplicative structure beats additive linear models:** Once symbolic regression allows sponsor pricing history (`Cedent_Encoded`, denoted $\text{CE}$) to scale the marginal slope on `Expected_Loss` ($\text{EL}$) rather than shifting the intercept, out-of-sample accuracy surpasses matched-feature Ordinary Least Squares (OLS).
+
+2. **Best generalizing formula (`Eq 9`, complexity 9):**
+
+$$
+\widehat{y} = \left(\frac{\text{EL}}{\text{CR} + 1.0023}\right)\text{CE} + 0.033386
+$$
+
+where $\widehat{y}$ is predicted `Coupon_Rate`, $\text{EL}$ is `Expected_Loss`, $\text{CE}$ is `Cedent_Encoded`, and $\text{CR}$ is `Cedent_Relative`. On the chronological 2025–2026 holdout cohort (119 tranches, during which market multiples softened from `4.04x` to `3.16x`), `Eq 9` achieves $R^2 = 0.6985$ and **RMSE = 266.5 bp**, outperforming 3-feature OLS ($R^2 = 0.6818$, RMSE = 273.8 bp) while higher-complexity trees (`Eq 10`, `Eq 12`) overfit.
+
+3. **Exact harmonic-mean interpretation:** Because `Cedent_Relative = Cedent_Encoded / Market_Prior` ($\text{CR} = \text{CE} / \text{MP}$), the effective slope $m$ on `Expected_Loss` simplifies algebraically to:
+
+$$
+m = \frac{\text{CE} \cdot \text{MP}}{\text{CE} + 1.0023 \, \text{MP}} \approx \frac{1}{2} \, \text{HM}(\text{CE}, \text{MP})
+$$
+
+Without `Market_Prior` ($\text{MP}$) passed directly as an input, `PySR` reconstructed it from the ratio of `Cedent_Encoded` and `Cedent_Relative`, blending each sponsor's long-run historical multiple ($\text{CE}$) with the trailing 365-day market multiple ($\text{MP}$) via half their harmonic mean above a `334 bp` base spread floor.
 
 ---
 
@@ -61,26 +72,33 @@ Every time-dependent transformation requires complete loss/pricing inputs and st
 | Burn-in removal (final v4 CSV) | 591 | 1 | Earliest date (`2015-04-01`) has no strictly prior deals to form a market prior |
 
 ### 2. Text Normalization and Literature Covariates
-- **Sponsor (`Cedent_Cleaned`):** Strips legal suffixes (`LTD.`, `SE`), fixes spelling variants, and standardizes joint-sponsor delimiters (`/`, `AND` $\to$ `,`), consolidating raw entries into **160 unique sponsors**.
+- **Sponsor (`Cedent_Cleaned`):** Strips legal suffixes (`LTD.`, `SE`), fixes spelling variants, and standardizes joint-sponsor delimiters (`/` and `AND` $\rightarrow$ `,`), consolidating raw entries into **160 unique sponsors**.
 - **Perils (`Risk_Cleaned`):** Maps free-text risk descriptions via whole-word regexes into 10 canonical peril tags (`EARTHQUAKE`, `NAMED_STORM`, `THUNDERSTORM`, `WILDFIRE`, `WINTER_STORM`, `VOLCANIC_ERUPTION`, `METEORITE`, `FLOOD`, `WIND`, `MEDICAL_BIOLOGICAL`, plus `OTHER`).
-- **Lane (2000) Risk Decomposition (`PFL`, `CEL`):** Decomposes `Expected_Loss` into attachment frequency ($\text{PFL} = \text{Attachment\_Probability}$) and conditional loss severity ($\text{CEL} = \min(\text{EL}/\text{PFL}, 1)$), so $\text{EL} = \text{PFL} \times \text{CEL}$. Replacing `(EL, PFL)` ($r = 0.953$, $\text{VIF} \approx 11$) with `(PFL, CEL)` reduces pairwise correlation to **$r = -0.208$** without losing information.
+- **Lane (2000) Risk Decomposition (`PFL`, `CEL`):** Decomposes `Expected_Loss` ($\text{EL}$) into attachment frequency ($\text{PFL} = \text{Attachment Probability}$) and conditional loss severity ($\text{CEL} = \min(\text{EL} / \text{PFL}, 1)$), so $\text{EL} = \text{PFL} \times \text{CEL}$. Replacing `(EL, PFL)` ($r = 0.953$, $\text{VIF} \approx 11$) with `(PFL, CEL)` reduces pairwise correlation to $r = -0.208$ without losing information.
 - **Structural & Seasonal Controls:** Multi-peril count `N_Perils` and `Is_Multi_Peril` (Gürtler et al., 2016), peak windstorm indicator `Is_Peak_Peril` (`82.5%` of tranches; Lane & Mahul, 2008; Braun, 2016), liquidity proxy `log_Tranche_Size` (Dieckmann, 2010), June–November `Hurricane_Season` (`23.1%` of issuance), and circular month terms `Month_Sin`, `Month_Cos` (Herrmann & Hibbeln, 2021).
 
 ### 3. Leak-Free Empirical Bayes Target Encoding
-One-hot encoding 160 sponsors across ~600 deals causes severe sparsity, overfits single-deal issuers, and cannot score first-time test sponsors; `PySR` also requires continuous features. Each sponsor (`Cedent_Cleaned`) and peril (`Risk_Cleaned`) is encoded using **strictly prior issuances ($t_j < t_i$)** so same-day tranches never leak into one another:
+One-hot encoding 160 sponsors across ~600 deals causes severe sparsity, overfits single-deal issuers, and cannot score first-time test sponsors; `PySR` also requires continuous features. Each sponsor (`Cedent_Cleaned`) and peril (`Risk_Cleaned`) is encoded using **strictly prior issuances** ($t_j < t_i$) so same-day tranches never leak into one another:
 
-1. **Rolling Market Regime (`Market_Prior`):** Mean `Multiple_W` over tranches issued in $[d - 365\text{ days}, d)$, requiring at least `PRIOR_MIN_OBS = 20` deals (falling back to an all-prior expanding mean at the start of the sample). Anchoring shrinkage to a 1-year trailing window rather than a static sample mean prevents cold-start deals in a hard market (e.g., 2023) from being pulled toward soft-market averages (e.g., 2017).
+1. **Rolling Market Regime (`Market_Prior`, denoted $\text{MP}$):** Mean `Multiple_W` over tranches issued in $[d - 365\text{ days}, d)$, requiring at least `PRIOR_MIN_OBS = 20` deals (falling back to an all-prior expanding mean at the start of the sample). Anchoring shrinkage to a 1-year trailing window rather than a static sample mean prevents cold-start deals in a hard market (e.g., 2023) from being pulled toward soft-market averages (e.g., 2017).
+
 2. **Empirical Bayes Shrinkage (`Cedent_Encoded`, `Risk_Encoded`):**
-   $$\text{Encoded}_k = \frac{n_k \mu_k + w \, \text{Market\_Prior}}{n_k + w}, \qquad \text{Own\_Weight}_k = \frac{n_k}{n_k + w}, \quad w = 2.3$$
-   Multi-sponsor and multi-peril tranches split on commas and average across components.
-3. **Variance-Components Validation of $w = 2.3$:** A one-way random-effects ANOVA on `Multiple_W` across repeat sponsors ($\ge 3$ deals) yields an Intraclass Correlation of **$\text{ICC} = 0.302$** ($F = 4.06$, $\sigma_{\text{between}} = 1.264$, $\sigma_{\text{within}} = 1.921$). The theoretical empirical Bayes prior weight is $w^* = (1 - \text{ICC})/\text{ICC} = \mathbf{2.31}$, confirming `ENCODING_WEIGHT = 2.3`.
+
+$$
+\text{Encoded}_k = \frac{n_k \mu_k + w \, \text{MP}}{n_k + w}, \qquad \text{OwnWeight}_k = \frac{n_k}{n_k + w}, \qquad w = 2.3
+$$
+
+Multi-sponsor and multi-peril tranches split on commas and average across components.
+
+3. **Variance-Components Validation of $w = 2.3$:** A one-way random-effects ANOVA on `Multiple_W` across repeat sponsors ($\ge 3$ deals) yields an Intraclass Correlation of $\text{ICC} = 0.302$ ($F = 4.06$, $\sigma_{\text{between}} = 1.264$, $\sigma_{\text{within}} = 1.921$). The theoretical empirical Bayes prior weight is $w^* = (1 - \text{ICC}) / \text{ICC} = 2.31$, confirming `ENCODING_WEIGHT = 2.3`.
+
 4. **Cold-Start Diagnostics:** **34.0% (201 / 592)** of pre-burn-in tranches come from first-time sponsors ($n_k = 0$), for which `Cedent_Encoded = Market_Prior` and `Cedent_Relative = 1.0`. The remaining **66.0% (391 tranches)** come from repeat sponsors (mean `Cedent_Own_Weight = 0.604`, median within-sponsor EL CV = `0.463`).
 
 ---
 
 ## Data Dictionary ([`data/CAT_Bond_Main_Encoded_v4.csv`](./data/CAT_Bond_Main_Encoded_v4.csv))
 
-Final dimensions: **591 rows $\times$ 46 columns** (`2015-05-01` to `2026-05-01`). All core modeling features have **0 missing values**.
+Final dimensions: **591 rows by 46 columns** (`2015-05-01` to `2026-05-01`). All core modeling features have **0 missing values**.
 
 ### A. Standardized Deal & Pricing Columns (1–18)
 | Column | Type | Missing | Description |
@@ -153,24 +171,24 @@ Final dimensions: **591 rows $\times$ 46 columns** (`2015-05-01` to `2026-05-01`
 ### Head-to-Head Test-Set Performance ([`testing.ipynb`](./testing.ipynb))
 Each symbolic formula is compared on the 119-tranche holdout set against an OLS linear regression trained on the **exact same feature subset**:
 
-| Complexity | Discovered Symbolic Formula ($y = \widehat{\text{Coupon\_Rate}}$) | Features Used | Symbolic RMSE | OLS RMSE | Symbolic MAE | OLS MAE | Symbolic $R^2$ | OLS $R^2$ |
+| Complexity | Discovered Symbolic Formula ($\widehat{y}$ = predicted `Coupon_Rate`) | Features Used | Symbolic RMSE | OLS RMSE | Symbolic MAE | OLS MAE | Symbolic $R^2$ | OLS $R^2$ |
 |---:|---|---|---:|---:|---:|---:|---:|---:|
 | **1** | $0.08063$ | None | 0.0492 | 0.0492 | 0.0348 | 0.0348 | -0.0254 | -0.0254 |
 | **3** | $\text{EL} + 0.054354$ | `EL` | 0.0333 | 0.0296 | 0.0253 | 0.0239 | 0.5280 | 0.6285 |
-| **5** | $\text{EL} + 0.013657\,\text{CE}$ | `EL, CE` | 0.0339 | 0.0281 | 0.0256 | 0.0236 | 0.5136 | 0.6653 |
-| **6** | $\ln(\text{CE})\,\text{EL} + 0.049286$ | `EL, CE` | 0.0289 | 0.0281 | 0.0250 | 0.0236 | 0.6451 | 0.6653 |
-| **7** | $(\text{CE}\cdot\text{EL}/1.9792) + 0.034374$ | `EL, CE` | 0.0276 | 0.0281 | 0.0239 | 0.0236 | **0.6772** | 0.6653 |
-| **8** | $\ln(1.6321\,\text{CE})(\text{EL} + 0.020701)$ | `EL, CE` | 0.0276 | 0.0281 | 0.0243 | 0.0236 | **0.6777** | 0.6653 |
-| **9** | $\left(\frac{\text{EL}}{\text{CR} + 1.0023}\right)\text{CE} + 0.033386$ | `EL, CE, CR` | **0.0267** | 0.0274 | 0.0231 | **0.0218** | **0.6985** | 0.6818 |
-| **10** | $(\text{EL} + 0.016734)\ln\!\left(\frac{\text{CE} - \text{CR}}{0.3718}\right)$ | `EL, CE, CR` | 0.0283 | 0.0274 | 0.0247 | 0.0218 | 0.6598 | 0.6818 |
-| **12** | $(\text{EL} + 0.019673)\ln\!\left(\frac{\text{CE} - 0.43491}{0.55423\,\text{CR}}\right)$ | `EL, CE, CR` | 0.0285 | 0.0274 | 0.0239 | 0.0218 | 0.6542 | 0.6818 |
+| **5** | $\text{EL} + 0.013657 \, \text{CE}$ | `EL, CE` | 0.0339 | 0.0281 | 0.0256 | 0.0236 | 0.5136 | 0.6653 |
+| **6** | $\ln(\text{CE}) \, \text{EL} + 0.049286$ | `EL, CE` | 0.0289 | 0.0281 | 0.0250 | 0.0236 | 0.6451 | 0.6653 |
+| **7** | $\frac{\text{CE} \cdot \text{EL}}{1.9792} + 0.034374$ | `EL, CE` | 0.0276 | 0.0281 | 0.0239 | 0.0236 | **0.6772** | 0.6653 |
+| **8** | $\ln(1.6321 \, \text{CE})(\text{EL} + 0.020701)$ | `EL, CE` | 0.0276 | 0.0281 | 0.0243 | 0.0236 | **0.6777** | 0.6653 |
+| **9** | $\frac{\text{EL} \cdot \text{CE}}{\text{CR} + 1.0023} + 0.033386$ | `EL, CE, CR` | **0.0267** | 0.0274 | 0.0231 | **0.0218** | **0.6985** | 0.6818 |
+| **10** | $(\text{EL} + 0.016734) \ln\left(\frac{\text{CE} - \text{CR}}{0.3718}\right)$ | `EL, CE, CR` | 0.0283 | 0.0274 | 0.0247 | 0.0218 | 0.6598 | 0.6818 |
+| **12** | $(\text{EL} + 0.019673) \ln\left(\frac{\text{CE} - 0.43491}{0.55423 \, \text{CR}}\right)$ | `EL, CE, CR` | 0.0285 | 0.0274 | 0.0239 | 0.0218 | 0.6542 | 0.6818 |
 
 ---
 
 ## Structural & Residual Audit of Formula 9 ([`formula9_analysis.ipynb`](./formula9_analysis.ipynb))
 
-1. **Concave Sponsor Scaling Under Fixed Market Regimes:** Holding `Market_Prior` ($\text{MP}$) fixed so $\text{CR} = \text{CE}/\text{MP}$ co-moves, `Eq 9` is strictly increasing and concave in `Cedent_Encoded` ($\partial g/\partial \text{CE} > 0$, $\partial^2 g/\partial \text{CE}^2 < 0$). A 3x increase in `CE` (`2.5 -> 7.5` at `MP = 3.99`) increases the risk load by **1.70x** (`m: 1.53 -> 2.60`), preventing extreme historical multiples from extrapolating linearly.
-2. **Symmetric Elasticity Split:** By Euler's theorem for degree-1 homogeneous functions in $(\text{CE}, \text{MP})$, the variable coupon share at the sample mean (`61.1%` variable risk load vs. `38.9%` fixed floor) divides evenly between sponsor history ($\varepsilon_{\text{CE}|\text{MP}} = +0.311$) and current market regime ($\varepsilon_{\text{MP}|\text{CE}} = +0.301$).
+1. **Concave Sponsor Scaling Under Fixed Market Regimes:** Holding `Market_Prior` ($\text{MP}$) fixed so $\text{CR} = \text{CE} / \text{MP}$ co-moves, `Eq 9` is strictly increasing and concave in `Cedent_Encoded` ($\partial g / \partial \text{CE} > 0$, $\partial^2 g / \partial \text{CE}^2 < 0$). A 3x increase in `CE` (`2.5 -> 7.5` at `MP = 3.99`) increases the risk load by **1.70x** (`m: 1.53 -> 2.60`), preventing extreme historical multiples from extrapolating linearly.
+2. **Symmetric Elasticity Split:** By Euler's theorem for degree-1 homogeneous functions in $(\text{CE}, \text{MP})$, the variable coupon share at the sample mean (`61.1%` variable risk load vs. `38.9%` fixed floor) divides evenly between sponsor history ($\varepsilon_{\text{CE} \mid \text{MP}} = +0.311$) and current market regime ($\varepsilon_{\text{MP} \mid \text{CE}} = +0.301$).
 3. **`C = 1` Equivalence & Unreachable Pole:** Because $\text{CE} > 0$ and $\text{MP} > 0$, $\text{CR} \in [0.472, 2.340] > 0$, keeping the singularity at $\text{CR} = -1.0023$ strictly outside the domain. Replacing `1.0023` with exact `1` (exact half harmonic mean) leaves RMSE unchanged at `0.0267` across Train, Test, and Full splits.
 4. **Bimodal Effective Multipliers:** Across all 591 deals, $m = \text{CE}/(\text{CR} + 1.0023) \in [1.09, 3.13]$ splits into two modes around `1.45`: the **2015–2021 soft market** (`n = 167`, mean `m = 1.28`) and the **2022–2026 post-Hurricane Ian hard/moderating market** (`n = 424`, mean `m = 2.19`).
 5. **Known Empirical Limitations:**
