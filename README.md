@@ -26,7 +26,7 @@ where $\widehat{y}$ is predicted `Coupon_Rate`, $\text{EL}$ is `Expected_Loss`, 
 3. **Exact harmonic-mean interpretation:** Because `Cedent_Relative = Cedent_Encoded / Market_Prior` ($\text{CR} = \text{CE} / \text{MP}$), the effective slope $m$ on `Expected_Loss` simplifies algebraically to:
 
 $$
-m = \frac{\text{CE} \cdot \text{MP}}{\text{CE} + 1.0023 \cdot \text{MP}} \approx \frac{1}{2} \text{HM}(\text{CE}, \text{MP})
+m = \frac{\text{CE} \cdot \text{MP}}{\text{CE} + 1.0023 \, \text{MP}} \approx \frac{1}{2} \, \text{HM}(\text{CE}, \text{MP})
 $$
 
 Without `Market_Prior` ($\text{MP}$) passed directly as an input, `PySR` reconstructed it from the ratio of `Cedent_Encoded` and `Cedent_Relative`, blending each sponsor's long-run historical multiple ($\text{CE}$) with the trailing 365-day market multiple ($\text{MP}$) via half their harmonic mean above a `334 bp` base spread floor.
