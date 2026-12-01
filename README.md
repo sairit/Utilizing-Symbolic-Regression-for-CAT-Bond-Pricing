@@ -259,7 +259,9 @@ Place the raw dataset at `data/CAT_BOND_MAIN_06182026.csv` (kept local and exclu
 
 ## References
 
+- **Artemis. (2026).** Catastrophe Bond & ILS Deal Directory.
 - **Braun, A. (2016).** Pricing in the primary market for catastrophe bonds: New empirical evidence. *Journal of Risk and Insurance*, 83(4), 811–847.
+- **Cranmer, M. (2023).** Interpretable Machine Learning for Science with PySR and SymbolicRegression.jl. *arXiv preprint* arXiv:2305.01582.
 - **Dieckmann, S. (2010).** By force of nature: Explaining the yield spread on catastrophe bonds. Working Paper, Wharton School, University of Pennsylvania.
 - **Duan, N. (1983).** Smearing estimate: A nonparametric retransformation method. *Journal of the American Statistical Association*, 78(383), 605–610.
 - **Götze, T., & Gürtler, M. (2020).** Hard markets, hard times: On the inefficiency of the CAT bond market. *Journal of Corporate Finance*, 62, 101553.
@@ -267,3 +269,4 @@ Place the raw dataset at `data/CAT_BOND_MAIN_06182026.csv` (kept local and exclu
 - **Herrmann, M., & Hibbeln, M. (2021).** Seasonality in catastrophe bond spreads. *Journal of Risk and Insurance*, 88(3), 785–818.
 - **Lane, M. N. (2000).** Pricing risk transfer transactions. *ASTIN Bulletin*, 30(2), 259–293.
 - **Lane, M., & Mahul, O. (2008).** Catastrophe risk pricing: An empirical analysis. World Bank Policy Research Working Paper No. 4765.
+- **NOAA National Centers for Environmental Information (NCEI). (2026).** U.S. Billion-Dollar Weather and Climate Disasters.
