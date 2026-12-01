@@ -1,7 +1,9 @@
 # Catastrophe Bond Pricing via Leak-Free Target Encoding and Symbolic Regression
 
 **Author:** Sai Yadavalli (yada@unc.edu)
+
 **Adivsors:** Dr. Harrison Zeff, Dr. Yash Amonkar
+
 **Affiliation:** UNC Institute for Risk Management and Insurance Innovation
 
 ---
