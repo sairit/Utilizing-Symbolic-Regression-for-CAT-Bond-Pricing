@@ -1,0 +1,10 @@
+Complexity,Loss,Equation
+1,0.0011086278,"0.05148284"
+4,0.0010325406,"-0.17473911 / log(Attachment_Probability)"
+5,0.001025788,"(Attachment_Probability * 0.2961294) + 0.040921032"
+6,0.001016617,"exp(Cedent_Encoded * Attachment_Probability) * 0.04840055"
+7,0.0009494419,"((Attachment_Probability + -0.23167266) / Cedent_Encoded) - -0.097990744"
+8,0.00090964366,"(Cedent_Encoded / Risk_Encoded) * (-0.17121667 / log(Attachment_Probability))"
+10,0.0008804099,"(((Cedent_Encoded * -0.2600377) + 0.37905884) / Risk_Encoded) / log(Attachment_Probability)"
+12,0.00087813486,"(((Cedent_Encoded + -1.3034525) / log(Attachment_Probability)) / (Risk_Encoded + 0.9466395)) / -3.4072378"
+13,0.0008330065,"((Cedent_Encoded * (-0.2689617 / Risk_Encoded)) / log(Expected_Loss)) - (1.2984492 / exp(Risk_Encoded))"

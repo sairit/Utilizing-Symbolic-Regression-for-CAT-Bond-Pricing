@@ -1,0 +1,11 @@
+Complexity,Loss,Equation
+1,0.0019019517,"0.08146176"
+3,0.0011155198,"Expected_Loss + 0.055535346"
+5,0.0008506222,"Attachment_Probability + (Market_Prior * 0.010575682)"
+6,0.00080860115,"log(Market_Prior) * (Expected_Loss + 0.031244818)"
+7,0.0007962002,"((Market_Prior * 0.40924758) * Expected_Loss) + 0.03723357"
+8,0.0007526705,"log(Market_Prior / 0.7579154) * (Expected_Loss - -0.022652302)"
+9,0.0007342802,"(Cedent_Relative + Market_Prior) * ((Expected_Loss * 0.3439976) + 0.0066019217)"
+10,0.0007222624,"log(Market_Prior) * (((Cedent_Relative + 0.3980743) * Expected_Loss) + 0.024500001)"
+12,0.0007158259,"(((Cedent_Relative + 0.85519046) * Expected_Loss) + 0.033886768) * (log(Market_Prior) * 0.73121196)"
+14,0.0007140075,"log(Market_Prior + Attachment_Probability) * (((Expected_Loss + (Cedent_Relative * Expected_Loss)) + 0.03949232) * 0.64747375)"

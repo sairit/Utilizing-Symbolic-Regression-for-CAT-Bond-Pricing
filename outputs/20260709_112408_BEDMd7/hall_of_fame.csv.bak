@@ -1,0 +1,11 @@
+Complexity,Loss,Equation
+1,0.0011086278,"0.051482834"
+4,0.001081578,"exp(Attachment_Probability - 2.9981394)"
+5,0.0010257879,"(Attachment_Probability * 0.29612684) + 0.040921476"
+7,0.0009691259,"((Cedent_Encoded * 0.099684015) * Attachment_Probability) + 0.03691351"
+8,0.00091980264,"(Attachment_Probability * log(Cedent_Encoded / 2.9431157)) + 0.038863003"
+9,0.0009093828,"(((Cedent_Encoded * 0.49496493) + -1.4507233) * Expected_Loss) + 0.036421534"
+13,0.00087477034,"(log(((Cedent_Encoded + log(Attachment_Probability)) * Risk_Saturation_Index) + 21.30995) * 0.61523885) + -1.84456"
+15,0.0008532132,"(log(31.860903 + ((Expected_Loss + Risk_Saturation_Index) * (Cedent_Encoded + log(Expected_Loss)))) * 0.7651917) + -2.6050594"
+20,0.0008523148,"(log(((exp(Risk_Saturation_Index * -1.6368419) * ((log(Expected_Loss) + Cedent_Encoded) * Risk_Saturation_Index)) * Risk_Saturation_Index) + 12.568716) * 1.4026382) + -3.5063312"
+21,0.0008512337,"(log(((((Risk_Saturation_Index * 0.1250196) * (log(Risk_Saturation_Index * Expected_Loss) + Cedent_Encoded)) * 3.3760219) * Risk_Saturation_Index) + 14.648194) * 1.0567623) + -2.788968"

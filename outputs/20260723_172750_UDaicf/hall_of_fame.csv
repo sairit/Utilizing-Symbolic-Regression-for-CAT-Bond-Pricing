@@ -1,0 +1,12 @@
+Complexity,Loss,Equation
+1,0.0018323772,"0.081425175"
+3,0.0011572767,"PFL + 0.04425299"
+4,0.0011171928,"log(PFL + 1.0482372)"
+5,0.0008050649,"PFL + (Market_Prior * 0.01090337)"
+6,0.00078769913,"log(PFL + 1.0332652) / Risk_Relative"
+7,0.0007712866,"(PFL / Risk_Relative) + (Market_Prior * 0.008952932)"
+8,0.0007621579,"(log(Market_Prior) * 0.028275829) + (PFL / Risk_Relative)"
+9,0.00073775207,"(Market_Prior * 0.010893775) + ((CEL - -0.2589318) * PFL)"
+10,0.0006952879,"log(Is_Peak_Peril + Market_Prior) * ((PFL * CEL) - -0.026641862)"
+12,0.00068509235,"((CEL * PFL) - -0.025678499) * log((Is_Peak_Peril / Risk_Relative) + Market_Prior)"
+14,0.0006740889,"log((Is_Peak_Peril / Risk_Relative) + Market_Prior) * (((PFL + -0.015172243) * CEL) - -0.037301067)"

@@ -1,0 +1,12 @@
+Complexity,Loss,Equation
+1,0.0011086278,"0.051477283"
+4,0.0010325406,"-0.17473686 / log(Attachment_Probability)"
+5,0.001025788,"(Attachment_Probability * 0.29613) + 0.04092101"
+6,0.0009971055,"exp(Attachment_Probability * Cedent_Encoded) * 0.04432149"
+7,0.00096912583,"((Attachment_Probability * Cedent_Encoded) * 0.099683285) + 0.03691419"
+8,0.00093936693,"log(Cedent_Encoded) * (0.025335697 - (Attachment_Probability * -0.2965449))"
+9,0.0009007831,"(Attachment_Probability * ((Cedent_Encoded * 0.3452555) - 0.9839022)) + 0.03611028"
+12,0.00085421244,"0.043722358 - (((Cedent_Encoded + log(Expected_Loss)) * (Risk_Saturation_Index / 2.6112168)) * -0.062494826)"
+18,0.00083480985,"0.04432149 - (((Expected_Loss + -0.24792092) * (Cedent_Encoded + log(Expected_Loss))) * (Attachment_Probability + ((Risk_Saturation_Index - 0.11115257) * 0.08790698)))"
+20,0.0008262864,"0.043261018 - ((Expected_Loss + -0.21087557) * ((Cedent_Encoded + log(Expected_Loss)) * (Attachment_Probability + (((Risk_Saturation_Index - 0.07167878) * 0.43295765) / 4.671898))))"
+22,0.0008249844,"(0.32097837 - (((Expected_Loss + -0.22679313) * (Cedent_Encoded + log(Expected_Loss))) * (Attachment_Probability + (((Risk_Saturation_Index * 0.27525085) - 0.030781388) / 3.1190803)))) + -0.27807048"

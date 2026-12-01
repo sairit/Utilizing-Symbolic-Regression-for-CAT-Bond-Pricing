@@ -1,0 +1,13 @@
+Complexity,Loss,Equation
+1,0.0011086278,"0.051482826"
+4,0.0010815781,"exp(Attachment_Probability) * 0.049873173"
+5,0.001025788,"0.040921383 - (Attachment_Probability * -0.29612014)"
+6,0.0009972024,"0.045046393 * exp(Attachment_Probability * Cedent_Encoded)"
+7,0.00096912583,"((Attachment_Probability * 0.09971844) * Cedent_Encoded) + 0.036908083"
+8,0.00093936693,"log(Cedent_Encoded) * (0.025335694 - (Attachment_Probability * -0.29654512))"
+9,0.00090080104,"(0.036101844 - Attachment_Probability) - (Attachment_Probability * (Cedent_Encoded * -0.34924555))"
+11,0.00089792267,"(0.039542492 - Attachment_Probability) - (Cedent_Encoded * ((0.002077746 - Attachment_Probability) * 0.34793064))"
+12,0.0008975406,"((Attachment_Probability * 1.6815902) * log((Cedent_Encoded * 0.26831445) - -0.20035595)) - -0.036447205"
+14,0.0008562878,"((-0.0062243748 - (Attachment_Probability * -0.10421751)) * Cedent_Encoded) - (log(Cedent_Encoded - 1.1670737) * -0.05733148)"
+20,0.0008517452,"((0.009837756 - (Attachment_Probability * ((Attachment_Probability - 0.45775798) * -0.510065))) * (Cedent_Encoded * -0.5838238)) - (log(Cedent_Encoded - 1.3767006) * -0.057609845)"
+27,0.00084229244,"((Cedent_Encoded * -0.5838238) * (0.009837756 - ((Attachment_Probability * (Attachment_Probability - 0.45775798)) * -0.510065))) - (log(Cedent_Encoded - (Attachment_Probability - ((3.1456916 - log(Expected_Loss)) * -0.19648367))) * -0.057609845)"

@@ -1,0 +1,7 @@
+Complexity,Loss,Equation
+1,0.0018628942,"0.08062961"
+3,0.0010373176,"Expected_Loss + 0.05435739"
+5,0.0009591499,"(Cedent_Encoded * 0.013656403) + Expected_Loss"
+7,0.0007449825,"((Expected_Loss * 0.5048356) * Cedent_Encoded) + 0.03415333"
+9,0.00071238074,"((Expected_Loss * Cedent_Encoded) / (Cedent_Relative + 1.0473228)) - -0.03303184"
+11,0.00070104725,"(Expected_Loss * (1.4429774 / Cedent_Relative)) + ((Cedent_Encoded * 0.012712652) + -0.009693531)"

@@ -1,0 +1,12 @@
+Complexity,Loss,Equation
+2,0.0010373177,"Expected_Loss + 0.054353423"
+4,0.0009724792,"(Expected_Loss + 0.03259604) * 1.3695703"
+5,0.0007841158,"(Attachment_Probability - (Market_Prior * -0.013111407)) - 0.008343841"
+8,0.000704852,"((Expected_Loss + 0.018546319) * 1.3605965) * log(Market_Prior)"
+10,0.00069737725,"(Expected_Loss - -0.026347222) * log((Market_Prior + 0.8556238) + Expected_Loss)"
+11,0.000683509,"(Expected_Loss - (Cedent_Relative * -0.019491578)) * log(Market_Prior - (Cedent_Relative - Market_Prior))"
+12,0.00067774305,"(Expected_Loss - (Cedent_Relative * -0.018803746)) * log((Market_Prior - (Expected_Loss - Market_Prior)) - Cedent_Relative)"
+14,0.0006767478,"(Expected_Loss - (Cedent_Relative * -0.018803746)) * log(((Market_Prior - (Expected_Loss - Market_Prior)) - Expected_Loss) - Cedent_Relative)"
+16,0.00067623466,"((Expected_Loss - (Cedent_Relative * -0.019491578)) - ((Expected_Loss * 0.048718296) * Cedent_Relative)) * log(Market_Prior - (Cedent_Relative - Market_Prior))"
+17,0.00067623326,"((Expected_Loss - (Cedent_Relative * -0.019502884)) - (((Expected_Loss * -0.7797116) * Cedent_Relative) * -0.063637525)) * log(Market_Prior - (Cedent_Relative - Market_Prior))"
+18,0.00067337294,"((Expected_Loss - (Cedent_Relative * -0.019834597)) - ((Expected_Loss * 0.20302226) * ((Cedent_Relative - 0.6676216) * Cedent_Relative))) * log(Market_Prior - (Cedent_Relative - Market_Prior))"
